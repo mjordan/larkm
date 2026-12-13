@@ -7,11 +7,13 @@ import json
 from uuid import uuid4
 import logging
 from datetime import datetime
-from typing import Optional
+from typing import Optional, AsyncGenerator
 
+import aiofiles
 from typing_extensions import Annotated
 from fastapi import FastAPI, Response, Request, Header, HTTPException
 from fastapi.responses import RedirectResponse
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from whoosh import index
 from whoosh.qparser import QueryParser
@@ -914,6 +916,52 @@ def return_config(
     return subset
 
 
+@app.get("/larkm/db/download/{naan}")
+async def download_db(
+    request: Request,
+    naan: str,
+    authorization: Annotated[str | None, Header()] = None,
+):
+    """
+    Route for downloading the database.
+
+    curl "http://127.0.0.1:8000/larkm/db/download/99999"
+
+    - **naan**: the NAAN.
+    """
+    check_access(request, naan, authorization)
+
+    if not os.path.exists(config[naan]["sqlite_db_path"]):
+        log_request(
+            "ERROR",
+            request.client.host,
+            f"/larkm/db/download/{naan}",
+            request.headers,
+            authorization,
+            f"Database file '{config[naan]['sqlite_db_path']}' not found.",
+            naan=naan,
+        )
+        raise HTTPException(status_code=404, detail="File not found")
+
+    db_filename = os.path.basename(config[naan]["sqlite_db_path"])
+
+    log_request(
+        "INFO",
+        request.client.host,
+        f"/larkm/db/download/{naan}",
+        request.headers,
+        authorization,
+        f"Download of database file {config[naan]['sqlite_db_path']} initiated.",
+        naan=naan,
+    )
+
+    return StreamingResponse(
+        content=get_db_file_chunk(naan),
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{db_filename}"'},
+    )
+
+
 def check_target_already_registered(ark, request, authorization):
     # We allow empty targets.
     if ark.target is None or len(ark.target) == 0:
@@ -1157,3 +1205,13 @@ def check_access(request, naan, authorization):
             naan,
         )
         raise HTTPException(status_code=403)
+
+
+async def get_db_file_chunk(naan) -> AsyncGenerator[bytes, None]:
+    """AsyncGenerator for reading database file in chunks.
+
+    - **naan*: The NAAN.
+    """
+    async with aiofiles.open(config[naan]["sqlite_db_path"], "rb") as file:
+        while chunk := await file.read(1024 * 1024):
+            yield chunk

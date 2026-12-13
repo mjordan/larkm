@@ -248,6 +248,14 @@ As when  updating an ARK, when deleting, you cannot use an UUID identifier to de
 
 The "99999" here represents that NAAN's entry in the configuration file. This parameter is required since larkm only returns the configuration data for the specified NAAN, regardless of how many NAAN configurations are present in the configuration file. Note that larkm returns only the subset of configuration data that clients need to create new ARKs, specifically the "default_shoulder", "allowed_shoulders", "commitment_statement", and "erc_metadata_defaults" configuration data. Only clients whose IP addresses are listed in the `trusted_ips` configuration option may request configuration data, but that data will never include potentially sensitive configuration settings such as file paths, etc.
 
+### Downloading the database
+
+Authorized clients can download a copy of the specified NAAN's sqlite database (in this example, NAAN "99999"):
+
+`curl -v "http://127.0.0.1:8000/larkm/db/download/99999"`
+
+Requests for downloading the database are logged.
+
 ## Shoulders
 
 Following ARK best practice, larkm requires the use of [shoulders](https://wiki.lyrasis.org/display/ARKs/ARK+Identifiers+FAQ#ARKIdentifiersFAQ-shouldersWhatisashoulder?) in newly added ARKs. Shoulders allowed within your NAAN are defined in the "default_shoulder" and "allowed_shoulders" configuration settings. When a new ARK is added, larkm will validate that the ARK string starts with either the default shoulder or one of the allowed shoulders. Note however that larkm does not validate the [format of shoulders](https://wiki.lyrasis.org/display/ARKs/ARK+Shoulders+FAQ#ARKShouldersFAQ-HowdoIformatashoulder?).
@@ -367,7 +375,7 @@ Updating the index is not done in realtime; instead, it is generated using the "
 * * * * * /usr/bin/python3 /path/to/larkm/extras/index_arks.py /path/to/larkm/larkm.json 99999
 ```
 
-where `/path/to/larkm/larkm.json` is the path to the configuration file and `99999` is the NAAN that defines the configuration used by the indexing script. Also note that ff you run the indexer via cron, make sure the paths in `sqlite_db_path` and `whoosh_index_dir_path` configuration settings are absolute.
+where `/path/to/larkm/larkm.json` is the path to the configuration file and `99999` is the NAAN that defines the configuration used by the indexing script. Also note that if you run the indexer via cron, make sure the paths in `sqlite_db_path` and `whoosh_index_dir_path` configuration settings are absolute.
 
 ## Using the Names to Things global resolver
 
