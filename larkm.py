@@ -1194,7 +1194,7 @@ def check_access(request, naan, authorization):
 
     # API keys are not required.
     if authorization not in config[naan]["api_keys"]:
-        message = f"API key {authorization} not configured."
+        message = f"API key ending in {authorization[-4:]} not configured."
         log_request(
             "WARNING",
             request.client.host,
