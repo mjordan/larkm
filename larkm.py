@@ -1063,15 +1063,12 @@ def log_request(
     if naan is None:
         naan = get_naan_from_ark_string(ark_string)
 
-    now = datetime.now()
-    date_format = "%Y-%m-%d %H:%M:%S"
-
-    entry = f"{now.strftime(date_format)}\t{client_ip}\t{api_key_suffix}\t{referer}\t{ark_string}\t{event_details}"
+    entry = f"{client_ip}\t{api_key_suffix}\t{referer}\t{ark_string}\t{event_details}"
     logging.basicConfig(
         level=logging.INFO,
         filename=config[naan]["log_file_path"],
         filemode="a",
-        format="%(message)s",
+        format="%(asctime)s - %(levelname)s - %(message)s",
     )
     if level == "ERROR":
         logging.error(entry)
