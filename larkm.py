@@ -1039,7 +1039,7 @@ def log_request(
     level, client_ip, ark_string, request_headers, auth_key, event_details, naan=None
 ):
     """
-    Assembles a tab-delmited log entry and writes it to the log file.
+    Assembles a " - " delmited log entry and writes it to the log file.
 
     - **level**: INFO, WARNING, or ERROR from the standard Python logging levels.
     - **client_ip**: the IP address of the client triggering the event.
@@ -1063,7 +1063,7 @@ def log_request(
     if naan is None:
         naan = get_naan_from_ark_string(ark_string)
 
-    entry = f"{client_ip}\t{api_key_suffix}\t{referer}\t{ark_string}\t{event_details}"
+    entry = f"{client_ip} - {api_key_suffix} - {referer} - {ark_string} - {event_details}"
     logging.basicConfig(
         level=logging.INFO,
         filename=config[naan]["log_file_path"],

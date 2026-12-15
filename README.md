@@ -15,6 +15,7 @@ larkm is a simple [ARK](https://arks.org/) manager that can:
 * delete ARKs
 * log requests for ARK resolution
 * support multiple NAANs (organizations)
+* provides a way for authorized clients to download the sqlite database
 
 ARK resolution is provided via requests to larkm's host followed by an ARK (e.g. `https://myhost.net/ark:12345/s1f4eca6e0a8ab`). Other operations are provided through standard REST requests to larkm's management endpoint (`/larkm`). This REST interface allows creating, persisting, updating, and deleting ARKs, and can expose a subset of larkm's configuration data to trusted clients. Access to the REST endpoints can be controlled by registering the IP addresses of trused clients and using API keys, as explained in the "Configuration" section below. Even though larkm is designed to be REST-first, a [simple GUI application](https://github.com/mjordan/larkm_manager) for managing ARKs in larkm is available.
 
@@ -389,7 +390,7 @@ Thanks to [OpenAPI](https://github.com/OAI/OpenAPI-Specification), you can see l
 
 ## Logging
 
-larkm provides logging of requests to its resolver endpoint (i.e., `/ark:foo/bar`). The path to the log is set in the "log_file_path" configuration option. To disable logging, use `false` as the value of this option. The log is a tab-delimited file containing a datestamp, the client's IP address, the last four characters of the API key that performed the operation ("null" if there was no API key), and the HTTP referer (or "null" if none is available), the requested ARK string (or other URL path/query string), and a description of the event being logged.
+larkm provides logging of requests to its resolver endpoint (i.e., `/ark:foo/bar`). The path to the log is set in the "log_file_path" configuration option. To disable logging, use `false` as the value of this option. The log contains entries containing a datestamp, the client's IP address, the last four characters of the API key that performed the operation ("null" if there was no API key), and the HTTP referer (or "null" if none is available), the requested ARK string (or other URL path/query string), and a description of the event being logged. Components of each entry are delimted using " - ".
 
 Updates to ARKs are also logged, showing the original version of the updated properties and the new versions. ARK deletions are also logged.
 
