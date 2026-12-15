@@ -1192,7 +1192,7 @@ def check_access(request, naan, authorization):
         )
         raise HTTPException(status_code=403)
 
-    # API keys are not required.
+    # API keys are required.
     if authorization not in config[naan]["api_keys"]:
         message = f"API key ending in {authorization[-4:]} not configured."
         log_request(
