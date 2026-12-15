@@ -1063,7 +1063,9 @@ def log_request(
     if naan is None:
         naan = get_naan_from_ark_string(ark_string)
 
-    entry = f"{client_ip} - {api_key_suffix} - {referer} - {ark_string} - {event_details}"
+    entry = (
+        f"{client_ip} - {api_key_suffix} - {referer} - {ark_string} - {event_details}"
+    )
     logging.basicConfig(
         level=logging.INFO,
         filename=config[naan]["log_file_path"],
