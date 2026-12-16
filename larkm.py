@@ -1206,11 +1206,11 @@ def check_access(request, naan, authorization):
         raise HTTPException(status_code=403)
 
 
-async def get_db_file_chunk(naan) -> AsyncGenerator[bytes, None]:
+async def get_db_file_chunk(naan):
     """AsyncGenerator for reading database file in chunks.
 
     - **naan*: The NAAN.
     """
     async with aiofiles.open(config[naan]["sqlite_db_path"], "rb") as file:
-        while chunk := await file.read(1024 * 1024):
+        while chunk := await file.read(1048576):
             yield chunk
