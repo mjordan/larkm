@@ -481,6 +481,7 @@ def update_ark(
 
     - **naan**: the NAAN portion of the ARK.
     - **identifier**: the identifier portion of the ARK, which will include a shoulder.
+    - **ark**: the ARK to update.
     """
     check_access(request, naan, authorization)
 
@@ -923,7 +924,8 @@ async def download_db(
     authorization: Annotated[str | None, Header()] = None,
 ):
     """
-    Route for downloading the database.
+    Route for streaming the database file asynchronously
+    in 1 MB chunks.
 
     curl "http://127.0.0.1:8000/larkm/db/download/99999"
 
@@ -963,6 +965,12 @@ async def download_db(
 
 
 def check_target_already_registered(ark, request, authorization):
+    """
+    Check to see whether a target is already registered with larkm.
+    Empty targets are allowed.
+
+    - **ark**: the ARK to check.
+    """
     # We allow empty targets.
     if ark.target is None or len(ark.target) == 0:
         return
@@ -1084,6 +1092,8 @@ def generate_identifier(uuid=None):
     """
     Derives an identifier from a UUIDv4. If UUID is not provided,
     generates one and uses it.
+
+    - **uuid**: A UUID v4 or None.
     """
     if uuid is None:
         uuid_without_hypens = str(uuid4()).replace("-", "")
@@ -1094,6 +1104,12 @@ def generate_identifier(uuid=None):
 
 
 def validate_identifier(identifier):
+    """
+    Validates that the identifier is comprised of alphanumeric
+    characters and is 12 characters long.
+
+    - **identifier**: the string to validate.
+    """
     if re.match(
         "^[a-f0-9]{12}$",
         identifier,
@@ -1104,6 +1120,11 @@ def validate_identifier(identifier):
 
 
 def validate_uuid(identifier):
+    """
+    Validates that the identifier is a UUID v4 string.
+
+    - **identifier**: the string to validate.
+    """
     if re.match(
         "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89aAbB][a-f0-9]{3}-[a-f0-9]{12}$",
         identifier,
@@ -1207,7 +1228,7 @@ def check_access(request, naan, authorization):
 
 
 async def get_db_file_chunk(naan):
-    """AsyncGenerator for reading database file in chunks.
+    """AsyncGenerator for reading database file in 1 MB chunks.
 
     - **naan*: The NAAN.
     """
