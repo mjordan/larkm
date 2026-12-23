@@ -152,7 +152,7 @@ Requests to larkm's REST interface at `/larkm` are allowed if:
 
 Both of these conditions must be met (unless `trusted_ips` is empty, e.g. during testing). If both conditions are not met, clients will receive a `403` response.
 
-A third option for restricting access to the REST interface is available, using a AIP key/IP address "binding", in which an API key is only valid if it is associated in larkm's configuration with a specific IP address. To use this method, register an API key in the "api_keys" config section, and append the IP address, separated from the key using a colon. For example:
+A third option for restricting access to the REST interface is available, using a API key:IP address "binding", in which an API key is only valid if it is associated in larkm's configuration with a specific IP address. To use this option, register an API key in the "api_keys" config section with an IP address appended to it, separated by a colon. For example:
 
 ```json
     "api_keys": [
@@ -162,7 +162,7 @@ A third option for restricting access to the REST interface is available, using 
     ]
 ```
 
-allows access to larkm's REST interface using the API key "yet_another_api_key" only in response to clients with the IP address "143.45.62.76". Requests using the key "yet_another_api_key" by other clients will return a `403` response. The key on its own should not be in the list of registered API keys, and the bound IP address should not be present in the list of registered IP addresses.
+allows access to larkm's REST interface using the API key "yet_another_api_key" only to clients with the IP address "143.45.62.76". Requests using the key "yet_another_api_key" from other clients will return a `403` response. The key on its own should not be in the list of registered API keys, and the bound IP address should not be present in the list of registered IP addresses.
 
 Requests for simple ARK resolution, including requests that contain `?info`, are not restricted. For all operations that require an API key, the last four characters of the API key are logged.
 
