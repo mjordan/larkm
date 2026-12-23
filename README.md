@@ -69,7 +69,7 @@ larkm's configuration file groups configuration settings by NAAN. Within the con
 * "resolver_hosts": definition of the resolvers to return to clients in requests for `/larkm/config` and in the JSON response body when creating or updating ARKs. This setting has nothing to do with the resolution of an incoming ARK to its target URL. Configurations should specify three separate resolver hosts: a "global" host, a "local" host, and a "erc_where" host, which is the one used in the ARK's "where" property (this one should duplicate either the "global" or "local" host).
 * "whoosh_index_dir_path": absolute or relative (to larkm.py) path to the Whoosh index data directory. Leave empty ("") if you are not indexing ARK data. Must exist and be writable by the process running larkm.
 * "trusted_ips": list of client IP addresses that can create, update, delete, and search ARKs; leave empty to allow access from all IPs (e.g. during testing). Note that requests to resolve an ARK is open to all clients. Entries must be specific IP addresses; ranges are not supported.
-* "api_keys": list of strings used as API keys. Clients must pass their API key in a "Authorization" header, e.g. `Authorization: myapikey`. API keys can be any length or can contain any characters other than spaces. The last four characters of API keys are logged in events that require keys, so it's important that the last four characters of all keys are unique.
+* "api_keys": list of strings used as API keys. Clients must pass their API key in a "Authorization" header, e.g. `Authorization: myapikey`. API keys can be any length or can contain any characters other than spaces or colons. The last four characters of API keys are logged in events that require keys, so it's important that the last four characters of all keys are unique.
 
 The following sample JSON file contains configuration for two NAANs, "99999" and "12345", each with their own configuration specifics:
 
@@ -147,10 +147,22 @@ The following sample JSON file contains configuration for two NAANs, "99999" and
 
 Requests to larkm's REST interface at `/larkm` are allowed if:
 
-1. The client's IP address is registered in the `trusted_ips` configuration setting, and
-1. The client provides an "Authorization" request header containing an API key registered in the `api_keys` configuration setting.
+1. the client provides an "Authorization" request header containing an API key registered in the `api_keys` configuration setting, and
+1. the client's IP address is registered in the `trusted_ips` configuration setting
 
 Both of these conditions must be met (unless `trusted_ips` is empty, e.g. during testing). If both conditions are not met, clients will receive a `403` response.
+
+A third option for restricting access to the REST interface is available, using a AIP key/IP address "binding", in which an API key is only valid if it is associated in larkm's configuration with a specific IP address. To use this method, register an API key in the "api_keys" config section, and append the IP address, separated from the key using a colon. For example:
+
+```json
+    "api_keys": [
+      "myapikey",
+      "the-other-api-Key",
+      "yet_another_api_key:143.45.62.76"
+    ]
+```
+
+restricts access to larkm's REST interface using the API key "yet_another_api_key" only to requests from clients with the IP address "143.45.62.76". Requests using the key "yet_another_api_key" by other clients will return a `403` response. The key on its own should not be in the list of registered API keys, and the bound IP address should not be present in the list of registered IP addresses.
 
 Requests for simple ARK resolution, including requests that contain `?info`, are not restricted. For all operations that require an API key, the last four characters of the API key are logged.
 

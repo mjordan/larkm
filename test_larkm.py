@@ -824,9 +824,18 @@ def test_bad_api_key():
     assert delete_response.status_code == 403
 
 
+def test_bad_api_key_ip_address_binding():
+    # Client passes key only, but this key has a different IP address bound to it.
+    bad_binding_ip_client = TestClient(app)
+    bad_binding_ip_client.headers = {"Authorization": "myboundapikey"}
+    bad_binding_ip_client_response = bad_binding_ip_client.get("/larkm/config/99999")
+    assert bad_binding_ip_client_response.status_code == 403
+
+
 def test_bad_trusted_host():
     response = client.get("/larkm/config/11111")
-    # The FastAPI test client's IP address is "testclient".
+    # The FastAPI test client's IP address is "testclient", which is not
+    # registered in the config file.
     assert response.status_code == 403
 
 

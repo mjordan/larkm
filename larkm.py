@@ -1065,6 +1065,9 @@ def log_request(
 
     if auth_key is None:
         api_key_suffix = "null"
+    elif ":" in auth_key:
+        bound_key, bound_ip_address = auth_key.rsplit(":", 1)
+        api_key_suffix = bound_key[-4:]
     else:
         api_key_suffix = auth_key[-4:]
 
@@ -1182,6 +1185,7 @@ def check_access(request, naan, authorization):
     - **authorization**: The "authorization" header, Annotated[str | None, Header()]
     """
     registered_naans = config.keys()
+
     if naan not in registered_naans:
         message = f"Request using an unregistered NAAN."
         log_request(
@@ -1194,6 +1198,25 @@ def check_access(request, naan, authorization):
             naan,
         )
         raise HTTPException(status_code=403)
+
+    if ":" in authorization:
+        # The key:IP pair must be present in the list of registered API keys, but the
+        # key on its own should not be in the list of registered API keys, and the bound IP
+        # address should not be present in the list of registered IP addresses.
+        if f"{authorization}:{request.client.host}" in config[naan]["api_keys"]:
+            return
+        else:
+            message = f"Request from an unregistered IP address using a key:IP binding."
+            log_request(
+                "WARNING",
+                request.client.host,
+                str(request.url),
+                request.headers,
+                authorization,
+                message,
+                naan,
+            )
+            raise HTTPException(status_code=403)
 
     # "trusted_ips" can be empty.
     if (

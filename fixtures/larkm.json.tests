@@ -92,7 +92,8 @@
     "whoosh_index_dir_path": "fixtures/index_dir",
     "trusted_ips": [],
     "api_keys": [
-      "myapikey"
+      "myapikey",
+      "myboundapikey:143.67.34.89"
     ]
   },
   "00000": {
