@@ -162,7 +162,7 @@ A third option for restricting access to the REST interface is available, using 
     ]
 ```
 
-restricts access to larkm's REST interface using the API key "yet_another_api_key" only to requests from clients with the IP address "143.45.62.76". Requests using the key "yet_another_api_key" by other clients will return a `403` response. The key on its own should not be in the list of registered API keys, and the bound IP address should not be present in the list of registered IP addresses.
+allows access to larkm's REST interface using the API key "yet_another_api_key" only in response to clients with the IP address "143.45.62.76". Requests using the key "yet_another_api_key" by other clients will return a `403` response. The key on its own should not be in the list of registered API keys, and the bound IP address should not be present in the list of registered IP addresses.
 
 Requests for simple ARK resolution, including requests that contain `?info`, are not restricted. For all operations that require an API key, the last four characters of the API key are logged.
 
