@@ -1203,7 +1203,8 @@ def check_access(request, naan, authorization):
         # The key:IP pair must be present in the list of registered API keys, but the
         # key on its own should not be in the list of registered API keys, and the bound IP
         # address should not be present in the list of registered IP addresses.
-        if f"{authorization}:{request.client.host}" in config[naan]["api_keys"]:
+        key, client_ip = authorization.rsplit(":", 1)
+        if f"{key}:{request.client.host}" in config[naan]["api_keys"]:
             return
         else:
             message = f"Request from an unregistered IP address using a key:IP binding."

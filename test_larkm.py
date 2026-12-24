@@ -825,11 +825,19 @@ def test_bad_api_key():
 
 
 def test_bad_api_key_ip_address_binding():
-    # Client passes key only, but this key has a different IP address bound to it.
+    # Client passes API key that has a different IP address bound to it.
     bad_binding_ip_client = TestClient(app)
     bad_binding_ip_client.headers = {"Authorization": "myboundapikey"}
     bad_binding_ip_client_response = bad_binding_ip_client.get("/larkm/config/99999")
     assert bad_binding_ip_client_response.status_code == 403
+
+
+def test_good_api_key_ip_address_binding():
+    # Client passes API key that has test client IP address bound to it.
+    good_binding_ip_client = TestClient(app)
+    good_binding_ip_client.headers = {"Authorization": "mygoodboundapikey"}
+    good_binding_ip_client_response = good_binding_ip_client.get("/larkm/config/99999")
+    assert good_binding_ip_client_response.status_code == 200
 
 
 def test_bad_trusted_host():

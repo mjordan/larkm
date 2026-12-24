@@ -93,6 +93,7 @@
     "trusted_ips": [],
     "api_keys": [
       "myapikey",
+      "mygoodboundapikey:testclient",
       "myboundapikey:143.67.34.89"
     ]
   },
