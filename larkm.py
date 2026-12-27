@@ -1199,25 +1199,11 @@ def check_access(request, naan, authorization):
         )
         raise HTTPException(status_code=403)
 
-    if ":" in authorization:
-        # The key:IP pair must be present in the list of registered API keys, but the
-        # key on its own should not be in the list of registered API keys, and the bound IP
-        # address should not be present in the list of registered IP addresses.
-        key, client_ip = authorization.rsplit(":", 1)
-        if f"{key}:{request.client.host}" in config[naan]["api_keys"]:
-            return
-        else:
-            message = f"Request from an unregistered IP address using a key:IP binding."
-            log_request(
-                "WARNING",
-                request.client.host,
-                str(request.url),
-                request.headers,
-                authorization,
-                message,
-                naan,
-            )
-            raise HTTPException(status_code=403)
+    # Check for API key:IP bindings. The pair must be present in the list of registered API keys,
+    # but the key on its own should not be in the list of registered API keys, and the bound IP
+    # address should not be present in the list of registered IP addresses.
+    if f"{authorization}:{request.client.host}" in config[naan]["api_keys"]:
+        return
 
     # "trusted_ips" can be empty.
     if (
